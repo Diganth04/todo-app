@@ -1,6 +1,10 @@
 import functions
 import FreeSimpleGUI as sg
+import time
 
+sg.theme("DarkGreen")
+
+clock=sg.Text('',key='clock')
 label=sg.Text("Type in a to-do")
 input_box=sg.InputText(tooltip="Enter to-do",key="Todo")
 add_button=sg.Button("Add")
@@ -13,16 +17,19 @@ complete_button=sg.Button("Complete")
 exit_button=sg.Button("Exit")
 
 window = sg.Window('My to-do app',
-                   layout=[[label],
+                   layout=[[clock],
+                            [label],
                            [input_box,add_button],
                            [list_box,edit_button,complete_button],
                            [exit_button]],
                    font=('Helvetica',20))
 
 while True:
-    event,values=window.read()
-    print(event)
-    print(values)
+    event,values=window.read(timeout=800)
+    if event == sg.WIN_CLOSED:
+        break
+
+    window['clock'].update(value=time.strftime("%a, %d %B %r"))
     match event:
         case "Add":
             todos=functions.get_todos()
@@ -32,27 +39,32 @@ while True:
             window["todos"].update(values=todos)
 
         case "Edit":
-            todo_to_edit=values["todos"][0]
-            new_todo=values["Todo"]+"\n"
-            todos=functions.get_todos()
-            todos_to_edit_index=todos.index(todo_to_edit)
-            todos[todos_to_edit_index]=new_todo
-            functions.write_todos(todos)
-            window["todos"].update(values=todos)
-            window["Todo"].update(value="")
+            try:
+                todo_to_edit=values["todos"][0]
+                new_todo=values["Todo"]+"\n"
+                todos=functions.get_todos()
+                todos_to_edit_index=todos.index(todo_to_edit)
+                todos[todos_to_edit_index]=new_todo
+                functions.write_todos(todos)
+                window["todos"].update(values=todos)
+                window["Todo"].update(value="")
+            except IndexError:
+                sg.popup("Please enter a value",font=('Helvetica',20))
 
         case 'todos':
             window["Todo"].update(value=values['todos'][0])
 
         case 'Complete':
-            todo_to_complete=values['todos'][0]
-            todos=functions.get_todos()
-            todos.remove(todo_to_complete)
-            functions.write_todos(todos)
-            window['todos'].update(values=todos)
-            window['Todo'].update(value=" ")
+            try:
+                todo_to_complete=values['todos'][0]
+                todos=functions.get_todos()
+                todos.remove(todo_to_complete)
+                functions.write_todos(todos)
+                window['todos'].update(values=todos)
+                window['Todo'].update(value=" ")
+            except IndexError:
+                sg.popup("Please enter a value",font=('Helvetica',20))
         case 'Exit':
             break
-        case sg.WIN_CLOSED:
-            break
+
 window.close()
