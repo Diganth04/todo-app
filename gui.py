@@ -1,6 +1,11 @@
 import functions
 import FreeSimpleGUI as sg
 import time
+import os
+
+if not os.path.exists("todos.txt"):
+    with open("todos.txt","w") as file:
+        pass
 
 sg.theme("DarkGreen")
 
@@ -25,7 +30,7 @@ window = sg.Window('My to-do app',
                    font=('Helvetica',20))
 
 while True:
-    event,values=window.read(timeout=800)
+    event,values=window.read(timeout=500)
     if event == sg.WIN_CLOSED:
         break
 
